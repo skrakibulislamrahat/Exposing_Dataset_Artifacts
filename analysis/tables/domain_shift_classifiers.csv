@@ -1,0 +1,7 @@
+feature_set,subset,n,source_auc,source_auc_ci_low,source_auc_ci_high
+low_level,all,5406,1.0,1.0,1.0
+low_level,label_0,2822,1.0,1.0,1.0
+low_level,label_1,2584,1.0,1.0,1.0
+imagenet_embedding,all,5406,1.0,1.0,1.0
+imagenet_embedding,label_0,2822,1.0,1.0,1.0
+imagenet_embedding,label_1,2584,1.0,1.0,1.0
