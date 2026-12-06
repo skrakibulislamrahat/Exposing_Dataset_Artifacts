@@ -19,6 +19,16 @@ FEATURES = [
 ]
 
 
+def development_matches(aptos):
+    development = aptos.loc[aptos.split.ne("test")]
+    test = aptos.loc[aptos.split.eq("test")]
+    hashes = [int(h, 16) for h in development.phash_hex]
+    distances = [min((candidate ^ other).bit_count() for other in hashes)
+                 for candidate in (int(h, 16) for h in test.phash_hex)]
+    return pd.DataFrame({"exact": test.sha256.isin(development.sha256), "phash_distance": distances},
+                        index=test.index)
+
+
 def audit_probe(aptos, feature_file):
     with np.load(feature_file) as saved:
         aptos = aptos.set_index("image_id", verify_integrity=True).loc[saved["image_id"]]
@@ -33,13 +43,9 @@ def audit_probe(aptos, feature_file):
         if auc > best_auc:
             best_auc, best_model, best_c = auc, model, c
     probabilities = best_model.predict_proba(features[test])[:, 1]
-    development = aptos.loc[~test]
-    test_rows = aptos.loc[test]
-    hashes = [int(h, 16) for h in development.phash_hex]
-    nearest = np.array([min((int(h, 16) ^ other).bit_count() for other in hashes)
-                        for h in test_rows.phash_hex])
-    kept = nearest > 4
-    exact = test_rows.sha256.isin(development.sha256).sum()
+    matches = development_matches(aptos)
+    kept = matches.phash_distance.gt(4).to_numpy()
+    exact = matches.exact.sum()
     counts = aptos.groupby(["sha256", "split"]).size().unstack(fill_value=0)
     pairs = sum((counts[a] * counts[b]).sum() for a, b in (("train", "val"), ("train", "test"), ("val", "test")))
     print(f"Exact duplicate pairs across splits: {pairs}. Test images matching development: {exact}.")
