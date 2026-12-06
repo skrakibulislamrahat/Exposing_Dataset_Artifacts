@@ -9,8 +9,10 @@ from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 
 def main():
     root = Path(__file__).resolve().parent
-    counts = pd.read_csv(root / "tables/dataset_cohort_summary.csv")
-    print(counts[["dataset", "n", "negative_n", "positive_n"]].to_string(index=False))
+    images = pd.read_csv(root / "data/image_measurements.csv.gz", usecols=["dataset", "split", "y"])
+    counts = images.groupby(["dataset", "split"], sort=False).y.agg(n="size", positives="sum")
+    counts["negatives"] = counts.n - counts.positives
+    print(counts.to_string())
 
     labels = pd.read_csv(root / "metadata/messidor_meta.csv")["y"]
     rows = []
@@ -32,6 +34,7 @@ def main():
     print(means.to_string(formatters={
         "accuracy (%)": "{:.2f}".format, "F1 (%)": "{:.2f}".format, "AUC": "{:.4f}".format,
     }))
+    print("\nPublished EfficientNet-B0 comparator: AUC 0.734 (Boumeshed et al., doi:10.3390/diagnostics16213596).")
 
 
 if __name__ == "__main__":
