@@ -35,10 +35,13 @@ These commands use the predictions and labels included in the repository. Run th
 python -m pip install -r requirements.txt
 python analysis/report_tables.py
 python analysis/audit_predictions.py
+python analysis/image_audit.py
 ```
 
-The first script prints the dataset counts and external performance in Tables I and II of the report. The second checks the prediction metrics and background responses and writes paired bootstrap intervals to `analysis/independent_audit/`.
+The first two scripts reproduce the course model rows in Table II, check the background responses, and calculate the paired external AUC intervals. The published comparator in Table II comes from [Boumeshed et al.](https://doi.org/10.3390/diagnostics16213596).
 
-For image-level runs, [training.ipynb](training.ipynb) uses PyTorch 2.11.0, torchvision 0.26.0, OpenCV (`opencv-python`), `tqdm` and Jupyter. Set `APTOS_DIR` to the folder containing `train.csv` and `train_images/`. The defaults are `APTOS_2019/` for input and `training_output/` for checkpoints and logs. Matching the original external scores requires the original checkpoints, processed photographs (`MESSIDOR_IMAGE_DIR`) and adjudicated grades CSV (`MESSIDOR_GRADES`).
+The third script refits the background and dataset-source classifiers, checks for duplicates, and calculates the paired Grad-CAM results. Its inputs in `analysis/data/` include per-image measurements for both cohorts, the frozen APTOS background features, and ten binary retinal field masks drawn from the APTOS test set (two per original grade). The original photographs are available through the dataset providers below.
+
+For image-level runs, [training.ipynb](training.ipynb) uses PyTorch 2.11.0, torchvision 0.26.0, OpenCV (`opencv-python`), `tqdm` and Jupyter. Run it from the repository root. Set `APTOS_DIR` to the folder containing `train.csv` and `train_images/`. The notebook uses the saved split and writes checkpoints to `training_output/checkpoints/`. External inference also uses `MESSIDOR_IMAGE_DIR` and `MESSIDOR_GRADES`. Matching the original external scores requires the same checkpoints and processed photographs. Set `REBUILD_IMAGE_AUDIT=1` to regenerate measurements, then run `python analysis/image_audit.py --data training_output/image_audit`.
 
 [APTOS 2019 dataset](https://www.kaggle.com/competitions/aptos2019-blindness-detection/data) · [Messidor-2 dataset](https://www.adcis.net/en/third-party/messidor2/)
