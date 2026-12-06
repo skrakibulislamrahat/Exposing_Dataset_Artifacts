@@ -25,7 +25,7 @@ Each value is the mean over three seeds. A smaller response to the background ed
 | EfficientNet-B0 | Original | 0.1477 | 0.6118 |
 | EfficientNet-B0 | Cropped | 0.0748 | 0.5722 |
 
-Cropping reduced EfficientNet-B0's response to the strongest background edits by **49.4%**, yet its Messidor-2 ROC-AUC fell in all three runs. ResNet-18 was less sensitive to the background from the start, and its external results varied by seed. The internal APTOS scores warrant caution because 30 test images exactly matched a training or validation image. The external scores apply to the processed Messidor-2 images used here.
+Cropping reduced EfficientNet-B0's response to the strongest background edits by **49.4%**, yet its Messidor-2 ROC-AUC fell in all three runs. After excluding 203 APTOS test photographs flagged as possible duplicates of training or validation images, the models still scored 0.9972–0.9986 AUC on the 347 remaining photographs. On processed Messidor-2, the RAW ResNet-18 model scored 0.502 AUC for grade 1 versus grade 0 and 0.933 for grade 3 versus grade 0.
 
 ## Reproduce the results
 
@@ -36,11 +36,14 @@ python -m pip install -r requirements.txt
 python analysis/report_tables.py
 python analysis/audit_predictions.py
 python analysis/image_audit.py
+python analysis/test_set_comparison.py
 ```
 
 The first two scripts reproduce the course model rows in Table II, check the background responses, and calculate the paired external AUC intervals. The published comparator in Table II comes from [Boumeshed et al.](https://doi.org/10.3390/diagnostics16213596).
 
 The third script refits the background and dataset-source classifiers, checks for duplicates, and calculates the paired Grad-CAM results. Its inputs in `analysis/data/` include per-image measurements for both cohorts, the frozen APTOS background features, and ten binary retinal field masks drawn from the APTOS test set (two per original grade). The original photographs are available through the dataset providers below.
+
+`test_set_comparison.py` reproduces Table III and the external AUCs by grade. To draw Figure 5, run `python analysis/test_set_comparison.py --figure grade_auc.png`.
 
 For image-level runs, [training.ipynb](training.ipynb) uses PyTorch 2.11.0, torchvision 0.26.0, OpenCV (`opencv-python`), `tqdm` and Jupyter. Run it from the repository root. Set `APTOS_DIR` to the folder containing `train.csv` and `train_images/`. The notebook uses the saved split and writes checkpoints to `training_output/checkpoints/`. External inference also uses `MESSIDOR_IMAGE_DIR` and `MESSIDOR_GRADES`. Matching the original external scores requires the same checkpoints and processed photographs. Set `REBUILD_IMAGE_AUDIT=1` to regenerate measurements, then run `python analysis/image_audit.py --data training_output/image_audit`.
 
